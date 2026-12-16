@@ -2,23 +2,23 @@
 
 module RaqmiConnect
   module ChatwootHubSilence
-    def sync_with_hub
+    def sync_with_hub(*, **)
       nil
     end
 
-    def register_instance(*)
+    def register_instance(*, **)
       nil
     end
 
-    def emit_event(*)
+    def emit_event(*, **)
       nil
     end
 
-    def send_push(*)
+    def send_push(*, **)
       nil
     end
 
-    def send_push_with_response(*)
+    def send_push_with_response(*, **)
       nil
     end
 

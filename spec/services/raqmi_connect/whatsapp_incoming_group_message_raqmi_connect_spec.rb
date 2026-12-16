@@ -231,4 +231,18 @@ describe RaqmiConnect::WhatsappIncomingGroupMessage do
       expect(activity_msg.content).to eq('15559998888 joined the group.')
     end
   end
+
+  describe 'invalid webhook payloads' do
+    it 'does not raise when entry is malformed and processed_params is nil' do
+      payload = {
+        phone_number: channel.phone_number,
+        object: 'whatsapp_business_account',
+        entry: {}
+      }.with_indifferent_access
+
+      expect do
+        Whatsapp::IncomingMessageWhatsappCloudService.new(inbox: inbox, params: payload).perform
+      end.not_to raise_error
+    end
+  end
 end

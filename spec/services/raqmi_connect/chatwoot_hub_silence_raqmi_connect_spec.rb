@@ -7,6 +7,7 @@ RSpec.describe RaqmiConnect::ChatwootHubSilence do
     it 'returns nil for sync_with_hub without making any HTTP request' do
       expect(RestClient).not_to receive(:post)
       expect(ChatwootHub.sync_with_hub).to be_nil
+      expect(ChatwootHub.sync_with_hub(refresh_billing: true)).to be_nil
     end
 
     it 'returns nil for register_instance without making any HTTP request' do

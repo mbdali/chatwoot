@@ -201,23 +201,43 @@ module RaqmiConnect
     end
 
     def group_lifecycle_or_participant_event?
-      field = params.dig(:entry, 0, :changes, 0, :field).to_s
-      return true if %w[group_lifecycle_update group_participants_update group_settings_update].include?(field)
-
-      processed_params[:groups].present? ||
-        (processed_params[:group].present? && processed_params[:event].present?)
+      group_event_kind.present?
     end
 
     def process_group_event
-      field = params.dig(:entry, 0, :changes, 0, :field).to_s
+      return unless processed_params.is_a?(Hash)
 
-      if field == 'group_lifecycle_update' || processed_params[:groups].present?
-        process_group_lifecycle_event
-      elsif field == 'group_participants_update' || (processed_params[:group].present? && processed_params[:event].present?)
-        process_group_participants_event
-      elsif field == 'group_settings_update'
-        process_group_settings_event
+      case group_event_kind
+      when :lifecycle then process_group_lifecycle_event
+      when :participants then process_group_participants_event
+      when :settings then process_group_settings_event
       end
+    end
+
+    def group_event_kind
+      field = webhook_change_field
+      return :lifecycle if field == 'group_lifecycle_update' || processed_params_hash?(:groups)
+      return :participants if field == 'group_participants_update' || participant_event_payload?
+
+      :settings if field == 'group_settings_update'
+    end
+
+    def processed_params_hash?(key)
+      processed_params.is_a?(Hash) && processed_params[key].present?
+    end
+
+    def participant_event_payload?
+      processed_params_hash?(:group) && processed_params_hash?(:event)
+    end
+
+    def webhook_change_field
+      entry = params[:entry]
+      return '' unless entry.is_a?(Array) && entry.first.is_a?(Hash)
+
+      changes = entry.first[:changes]
+      return '' unless changes.is_a?(Array) && changes.first.is_a?(Hash)
+
+      changes.first[:field].to_s
     end
 
     def process_group_lifecycle_event
